@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Affiliate Link Tracker</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #1a1d24; --panel2: #22262f; --border: #2e3340;
+    --text: #e8eaed; --muted: #9aa0a6; --accent: #6366f1; --accent2: #818cf8;
+    --green: #22c55e; --amber: #f59e0b; --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:20px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  header h1 { margin:0; font-size:22px; }
+  header .sub { color:var(--muted); font-size:13px; }
+  .wrap { max-width:1200px; margin:0 auto; padding:20px 24px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+  .stat { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; }
+  .stat .n { font-size:26px; font-weight:700; }
+  .stat .l { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:20px; }
+  .card h2 { margin:0 0 14px; font-size:16px; }
+  form { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
+  input, select, textarea { background:var(--panel2); border:1px solid var(--border); color:var(--text); padding:9px 10px; border-radius:8px; font-size:14px; outline:none; }
+  input:focus, select:focus, textarea:focus { border-color:var(--accent); }
+  textarea { resize:vertical; min-height:60px; grid-column:1/-1; }
+  .full { grid-column:1/-1; }
+  .btn { background:var(--accent); color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px; }
+  .btn:hover { background:var(--accent2); }
+  .btn.secondary { background:var(--panel2); border:1px solid var(--border); }
+  .btn.danger { background:var(--red); }
+  .btn.sm { padding:6px 10px; font-size:12px; }
+  .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .toolbar input { flex:1; min-width:200px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--border); font-size:13px; vertical-align:top; }
+  th { color:var(--muted); font-weight:600; text-transform:uppercase; font-size:11px; letter-spacing:.5px; }
+  tr:hover { background:var(--panel2); }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; }
+  .badge.active { background:#14532d; color:#86efac; }
+  .badge.pending { background:#78350f; color:#fcd34d; }
+  .badge.paused { background:#374151; color:#d1d5db; }
+  .link { color:var(--accent2); word-break:break-all; }
+  .actions { display:flex; gap:6px; flex-wrap:wrap; }
+  .empty { text-align:center; padding:40px; color:var(--muted); }
+  .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); align-items:center; justify-content:center; z-index:10; }
+  .modal.open { display:flex; }
+  .modal .box { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:20px; width:90%; max-width:500px; }
+  .modal h3 { margin:0 0 12px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+  @media(max-width:640px){ .wrap{padding:12px;} table{font-size:12px;} }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Affiliate Link Tracker</h1>
+    <div class="sub">Store your Amazon (and other) affiliate links locally in your browser. Nothing leaves your device.</div>
+  </div>
+  <div class="actions">
+    <button class="btn secondary sm" id="exportCsv">Export CSV</button>
+    <button class="btn secondary sm" id="exportJson">Export JSON</button>
+    <button class="btn secondary sm" id="importJson">Import JSON</button>
+    <input type="file" id="fileInput" accept="application/json" hidden />
+  </div>
+</header>
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="n" id="sTotal">0</div><div class="l">Total Links</div></div>
+    <div class="stat"><div class="n" id="sActive">0</div><div class="l">Active</div></div>
+    <div class="stat"><div class="n" id="sPending">0</div><div class="l">Pending</div></div>
+    <div class="stat"><div class="n" id="sCats">0</div><div class="l">Categories</div></div>
+  </div>
+
+  <div class="card">
+    <h2 id="formTitle">Add Affiliate Link</h2>
+    <form id="linkForm">
+      <label>Product Name *
+        <input required name="name" placeholder="e.g. Owala FreeSip" />
+      </label>
+      <label>Affiliate URL *
+        <input required type="url" name="url" placeholder="https://amzn.to/..." />
+      </label>
+      <label>ASIN
+        <input name="asin" placeholder="B0..." />
+      </label>
+      <label>Tracking ID
+        <input name="tracking" placeholder="yourtag-20" />
+      </label>
+      <label>Category
+        <input name="category" placeholder="Hydration, Beauty..." />
+      </label>
+      <label>Status
+        <select name="status">
+          <option value="active">Active</option>
+          <option value="pending">Pending</option>
+          <option value="paused">Paused</option>
+        </select>
+      </label>
+      <label class="full">Notes
+        <textarea name="notes" placeholder="Angles, commission, video idea..."></textarea>
+      </label>
+      <div class="full actions">
+        <button class="btn" type="submit" id="submitBtn">Save Link</button>
+        <button class="btn secondary" type="button" id="cancelEdit" hidden>Cancel Edit</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <input id="search" placeholder="Search by name, ASIN, category, notes..." />
+      <select id="filterStatus">
+        <option value="">All statuses</option>
+        <option value="active">Active</option>
+        <option value="pending">Pending</option>
+        <option value="paused">Paused</option>
+      </select>
+      <select id="filterCat"><option value="">All categories</option></select>
+      <button class="btn secondary sm" id="clearAll">Clear All</button>
+    </div>
+    <div id="tableWrap"></div>
+  </div>
+</div>
+
+<div class="modal" id="confirmModal">
+  <div class="box">
+    <h3 id="modalTitle">Confirm</h3>
+    <p id="modalMsg"></p>
+    <div class="actions">
+      <button class="btn danger" id="modalYes">Yes</button>
+      <button class="btn secondary" id="modalNo">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<footer>Data is saved in your browser's localStorage. Export a JSON backup regularly.</footer>
+
+<script>
+const KEY = 'affiliate_links_v1';
+let links = [];
+let editingId = null;
+
+function load() { try { links = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ links=[]; } }
+function save() { localStorage.setItem(KEY, JSON.stringify(links)); }
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function renderStats(){
+  document.getElementById('sTotal').textContent = links.length;
+  document.getElementById('sActive').textContent = links.filter(l=>l.status==='active').length;
+  document.getElementById('sPending').textContent = links.filter(l=>l.status==='pending').length;
+  document.getElementById('sCats').textContent = new Set(links.map(l=>l.category).filter(Boolean)).size;
+}
+
+function renderCats(){
+  const sel = document.getElementById('filterCat');
+  const cur = sel.value;
+  const cats = [...new Set(links.map(l=>l.category).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">All categories</option>' + cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  sel.value = cats.includes(cur) ? cur : '';
+}
+
+function renderTable(){
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const st = document.getElementById('filterStatus').value;
+  const cat = document.getElementById('filterCat').value;
+  let filtered = links.filter(l=>{
+    if(st && l.status!==st) return false;
+    if(cat && l.category!==cat) return false;
+    if(q){
+      const hay = [l.name,l.url,l.asin,l.tracking,l.category,l.notes].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const wrap = document.getElementById('tableWrap');
+  if(filtered.length===0){
+    wrap.innerHTML = '<div class="empty">No links yet. Add one above.</div>';
+    return;
+  }
+  wrap.innerHTML = `
+    <table>
+      <thead><tr>
+        <th>Product</th><th>Link</th><th>ASIN / Tracking</th><th>Category</th><th>Status</th><th>Notes</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+        ${filtered.map(l=>`
+          <tr>
+            <td><strong>${escapeHtml(l.name)}</strong></td>
+            <td><a class="link" href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.url)}</a></td>
+            <td>${escapeHtml(l.asin||'-')}<br><span style="color:var(--muted)">${escapeHtml(l.tracking||'-')}</span></td>
+            <td>${escapeHtml(l.category||'-')}</td>
+            <td><span class="badge ${l.status}">${l.status}</span></td>
+            <td>${escapeHtml(l.notes||'')}</td>
+            <td class="actions">
+              <button class="btn secondary sm" data-copy="${escapeHtml(l.url)}">Copy</button>
+              <button class="btn secondary sm" data-edit="${l.id}">Edit</button>
+              <button class="btn danger sm" data-del="${l.id}">Del</button>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function refresh(){ renderStats(); renderCats(); renderTable(); }
+
+document.getElementById('linkForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const f = e.target;
+  const data = {
+    name: f.name.value.trim(),
+    url: f.url.value.trim(),
+    asin: f.asin.value.trim(),
+    tracking: f.tracking.value.trim(),
+    category: f.category.value.trim(),
+    status: f.status.value,
+    notes: f.notes.value.trim(),
+  };
+  if(editingId){
+    const idx = links.findIndex(l=>l.id===editingId);
+    if(idx>-1) links[idx] = {...links[idx], ...data, updated:Date.now()};
+    editingId=null;
+  } else {
+    links.unshift({id:uid(), created:Date.now(), ...data});
+  }
+  save();
+  f.reset();
+  document.getElementById('formTitle').textContent='Add Affiliate Link';
+  document.getElementById('submitBtn').textContent='Save Link';
+  document.getElementById('cancelEdit').hidden=true;
+  refresh();
+});
+
+document.getElementById('cancelEdit').addEventListener('click', ()=>{
+  editingId=null;
+  document.getElementById('linkForm').reset();
+  document.getElementById('formTitle').textContent='Add Affiliate Link';
+  document.getElementById('submitBtn').textContent='Save Link';
+  document.getElementById('cancelEdit').hidden=true;
+});
+
+document.getElementById('tableWrap').addEventListener('click', e=>{
+  const copy = e.target.dataset.copy;
+  if(copy){ navigator.clipboard.writeText(copy); e.target.textContent='Copied!'; setTimeout(()=>e.target.textContent='Copy',1200); return; }
+  const edit = e.target.dataset.edit;
+  if(edit){
+    const l = links.find(x=>x.id===edit);
+    if(!l) return;
+    const f = document.getElementById('linkForm');
+    f.name.value=l.name; f.url.value=l.url; f.asin.value=l.asin||''; f.tracking.value=l.tracking||'';
+    f.category.value=l.category||''; f.status.value=l.status; f.notes.value=l.notes||'';
+    editingId=edit;
+    document.getElementById('formTitle').textContent='Edit Affiliate Link';
+    document.getElementById('submitBtn').textContent='Update Link';
+    document.getElementById('cancelEdit').hidden=false;
+    window.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
+  const del = e.target.dataset.del;
+  if(del){
+    showConfirm('Delete this link?','This cannot be undone.', ()=>{ links=links.filter(l=>l.id!==del); save(); refresh(); });
+  }
+});
+
+function showConfirm(title,msg,cb){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalMsg').textContent=msg;
+  const modal=document.getElementById('confirmModal');
+  modal.classList.add('open');
+  const yes=document.getElementById('modalYes'), no=document.getElementById('modalNo');
+  const cleanup=()=>{ modal.classList.remove('open'); yes.onclick=null; no.onclick=null; };
+  yes.onclick=()=>{ cleanup(); cb(); };
+  no.onclick=cleanup;
+}
+
+document.getElementById('clearAll').addEventListener('click', ()=>{
+  if(links.length===0) return;
+  showConfirm('Clear all links?','Deletes every saved link.', ()=>{ links=[]; save(); refresh(); });
+});
+
+document.getElementById('search').addEventListener('input', renderTable);
+document.getElementById('filterStatus').addEventListener('change', renderTable);
+document.getElementById('filterCat').addEventListener('change', renderTable);
+
+document.getElementById('exportCsv').addEventListener('click', ()=>{
+  if(links.length===0){ alert('No links to export.'); return; }
+  const headers=['name','url','asin','tracking','category','status','notes'];
+  const rows=[headers.join(',')].concat(links.map(l=>headers.map(h=>`"${String(l[h]||'').replace(/"/g,'""')}"`).join(',')));
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='affiliate-links.csv'; a.click();
+});
+
+document.getElementById('exportJson').addEventListener('click', ()=>{
+  const blob=new Blob([JSON.stringify(links,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='affiliate-links.json'; a.click();
+});
+
+document.getElementById('importJson').addEventListener('click', ()=>document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change', e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!Array.isArray(data)) throw new Error('Expected array');
+      const existing=new Set(links.map(l=>l.url));
+      let added=0;
+      data.forEach(d=>{ if(!existing.has(d.url)){ links.push({id:uid(), created:Date.now(), ...d}); added++; }});
+      save(); refresh(); alert(`Imported ${added} new links.`);
+    }catch(err){ alert('Invalid JSON: '+err.message); }
+  };
+  r.readAsText(file);
+  e.target.value='';
+});
+
+load(); refresh();
+</script>
+</body>
+</html>
