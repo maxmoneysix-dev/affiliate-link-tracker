@@ -88,5 +88,86 @@
     "category": "Kitchen",
     "status": "active",
     "notes": ""
+  },
+  {
+    "name": "Amazon Basics 20-Pack AA Alkaline Batteries",
+    "url": "https://www.amazon.com/dp/B00NTCH52W?tag=maxmoneysix-20",
+    "asin": "B00NTCH52W",
+    "tracking": "maxmoneysix-20",
+    "category": "Health",
+    "status": "active",
+    "notes": ""
+  },
+  {
+    "name": "medicube Toner Pads Zero Pore Pad 2.0",
+    "url": "https://www.amazon.com/dp/B09V7Z4TJG?tag=maxmoneysix-20",
+    "asin": "B09V7Z4TJG",
+    "tracking": "maxmoneysix-20",
+    "category": "Beauty",
+    "status": "active",
+    "notes": ""
+  },
+  {
+    "name": "Ninja Air Fryer Pro 5QT",
+    "url": "https://www.amazon.com/dp/B0CSZ7WBYW?tag=maxmoneysix-20",
+    "asin": "B0CSZ7WBYW",
+    "tracking": "maxmoneysix-20",
+    "category": "Kitchen",
+    "status": "active",
+    "notes": ""
+  },
+  {
+    "name": "HydroJug Traveler 32oz",
+    "url": "https://www.amazon.com/dp/B0D8RJH3G1?tag=maxmoneysix-20",
+    "asin": "B0D8RJH3G1",
+    "tracking": "maxmoneysix-20",
+    "category": "Hydration",
+    "status": "active",
+    "notes": ""
+  },
+  {
+    "name": "LEVOIT Vital 100 Air Purifier",
+    "url": "https://www.amazon.com/dp/B07X25BNBR?tag=maxmoneysix-20",
+    "asin": "B07X25BNBR",
+    "tracking": "maxmoneysix-20",
+    "category": "Home",
+    "status": "active",
+    "notes": ""
+  },
+  {
+    "name": "Shark AI Ultra Robot Vacuum",
+    "url": "https://www.amazon.com/dp/B09H8CWFNK?tag=maxmoneysix-20",
+    "asin": "B09H8CWFNK",
+    "tracking": "maxmoneysix-20",
+    "category": "Home",
+    "status": "active",
+    "notes": ""
+  },
+  {
+    "name": "Hanes Men's EcoSmart Hoodie",
+    "url": "https://www.amazon.com/dp/B00JUM3Y16?tag=maxmoneysix-20",
+    "asin": "B00JUM3Y16",
+    "tracking": "maxmoneysix-20",
+    "category": "Apparel",
+    "status": "active",
+    "notes": ""
+  },
+  {
+    "name": "Purina FortiFlora Dog Probiotic",
+    "url": "https://www.amazon.com/dp/B001650NNW?tag=maxmoneysix-20",
+    "asin": "B001650NNW",
+    "tracking": "maxmoneysix-20",
+    "category": "Pet",
+    "status": "active",
+    "notes": ""
+  },
+  {
+    "name": "Amazon Basics Dog Pee Pads 100ct",
+    "url": "https://www.amazon.com/dp/B00MW8G62E?tag=maxmoneysix-20",
+    "asin": "B00MW8G62E",
+    "tracking": "maxmoneysix-20",
+    "category": "Pet",
+    "status": "active",
+    "notes": ""
   }
 ]
