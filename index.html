@@ -144,7 +144,19 @@ const KEY = 'affiliate_links_v1';
 let links = [];
 let editingId = null;
 
-function load() { try { links = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ links=[]; } }
+const DEFAULT_LINKS = [
+  {"name":"Mighty Patch Original (36ct)","url":"https://www.amazon.com/dp/B074PVTPBW?tag=maxmoneysix-20","asin":"B074PVTPBW","tracking":"maxmoneysix-20","category":"Beauty","status":"active","notes":""},
+  {"name":"Owala FreeSip 24oz","url":"https://www.amazon.com/dp/B0BZYCJK89?tag=maxmoneysix-20","asin":"B0BZYCJK89","tracking":"maxmoneysix-20","category":"Hydration","status":"active","notes":""},
+  {"name":"NeeDoh Nice Cube","url":"https://www.amazon.com/dp/B0BQZFVJTB?tag=maxmoneysix-20","asin":"B0BQZFVJTB","tracking":"maxmoneysix-20","category":"Toys","status":"active","notes":""},
+  {"name":"HydroJug Traveler 40oz","url":"https://www.amazon.com/dp/B0CQVWW5QK?tag=maxmoneysix-20","asin":"B0CQVWW5QK","tracking":"maxmoneysix-20","category":"Hydration","status":"active","notes":""},
+  {"name":"AquaSonic Vibe Toothbrush","url":"https://www.amazon.com/dp/B07R8DQHZK?tag=maxmoneysix-20","asin":"B07R8DQHZK","tracking":"maxmoneysix-20","category":"Personal Care","status":"active","notes":""},
+  {"name":"Kodak PIXPRO FZ55","url":"https://www.amazon.com/dp/B09ZRN1N3Z?tag=maxmoneysix-20","asin":"B09ZRN1N3Z","tracking":"maxmoneysix-20","category":"Electronics","status":"active","notes":""},
+  {"name":"ZELUS Weighted Vest","url":"https://www.amazon.com/dp/B07518RBH2?tag=maxmoneysix-20","asin":"B07518RBH2","tracking":"maxmoneysix-20","category":"Fitness","status":"active","notes":""},
+  {"name":"AirPods Pro 3","url":"https://www.amazon.com/dp/B0FQFB8FMG?tag=maxmoneysix-20","asin":"B0FQFB8FMG","tracking":"maxmoneysix-20","category":"Electronics","status":"active","notes":""},
+  {"name":"Stanley Quencher 40oz","url":"https://www.amazon.com/dp/B0CP9Z1S51?tag=maxmoneysix-20","asin":"B0CP9Z1S51","tracking":"maxmoneysix-20","category":"Hydration","status":"active","notes":""},
+  {"name":"Ninja SLUSHi FS301","url":"https://www.amazon.com/dp/B0D2LZYQ2M?tag=maxmoneysix-20","asin":"B0D2LZYQ2M","tracking":"maxmoneysix-20","category":"Kitchen","status":"active","notes":""}
+];
+function load() { try { links = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ links=[]; } if (!Array.isArray(links) || links.length === 0) { links = DEFAULT_LINKS.map(function(d){ return { id: uid(), created: Date.now(), ...d }; }); save(); } }
 function save() { localStorage.setItem(KEY, JSON.stringify(links)); }
 
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
