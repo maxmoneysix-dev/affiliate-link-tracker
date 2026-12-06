@@ -333,7 +333,28 @@ document.getElementById('fileInput').addEventListener('change', e=>{
   e.target.value='';
 });
 
+async function syncFromLinksJson() {
+  try {
+    const res = await fetch('./links.json', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!Array.isArray(data)) return;
+    const seen = new Set(links.map(l => l.asin || l.url));
+    let added = 0;
+    for (const d of data) {
+      const key = d.asin || d.url;
+      if (key && seen.has(key)) continue;
+      if (d.url && links.some(l => l.url === d.url)) continue;
+      links.push({ id: uid(), created: Date.now(), ...d });
+      if (key) seen.add(key);
+      added++;
+    }
+    if (added > 0) { save(); refresh(); }
+  } catch (e) { /* offline or no links.json */ }
+}
 load(); refresh();
+syncFromLinksJson();
+setInterval(syncFromLinksJson, 300000);
 </script>
 </body>
 </html>
