@@ -169,5 +169,41 @@
     "category": "Pet",
     "status": "active",
     "notes": ""
+  },
+  {
+    "name": "Cosori TurboBlaze Air Fryer 6Qt",
+    "url": "https://www.amazon.com/dp/B0G4RV4MVD?tag=maxmoneysix-20",
+    "asin": "B0G4RV4MVD",
+    "tracking": "maxmoneysix-20",
+    "category": "Kitchen",
+    "status": "active",
+    "notes": ""
+  },
+  {
+    "name": "Duracell Coppertop AA 24ct",
+    "url": "https://www.amazon.com/dp/B0035LCFNQ?tag=maxmoneysix-20",
+    "asin": "B0035LCFNQ",
+    "tracking": "maxmoneysix-20",
+    "category": "Health",
+    "status": "active",
+    "notes": ""
+  },
+  {
+    "name": "Energizer AA Alkaline 32ct",
+    "url": "https://www.amazon.com/dp/B09RTVD1GF?tag=maxmoneysix-20",
+    "asin": "B09RTVD1GF",
+    "tracking": "maxmoneysix-20",
+    "category": "Health",
+    "status": "active",
+    "notes": ""
+  },
+  {
+    "name": "Fresh Step Odor Shield Cat Litter 14lb",
+    "url": "https://www.amazon.com/dp/B000VDR8LA?tag=maxmoneysix-20",
+    "asin": "B000VDR8LA",
+    "tracking": "maxmoneysix-20",
+    "category": "Pet",
+    "status": "active",
+    "notes": ""
   }
 ]
